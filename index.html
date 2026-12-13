@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DJ Library</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2316171a'/%3E%3Cpath d='M10 20v-8M16 22V10M22 18v-4' stroke='%23c8ff3d' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark"><span></span><span></span><span></span></div>
+          <span>DJ Library</span>
+        </div>
+
+        <nav class="main-nav" aria-label="Main">
+          <button class="nav-item active" data-view="library"><span class="nav-icon">◫</span>Library</button>
+          <button class="nav-item" data-view="prepare"><span class="nav-icon">◎</span>Prepare</button>
+          <button class="nav-item" data-view="export"><span class="nav-icon">⇧</span>Export</button>
+        </nav>
+
+        <div class="sidebar-section">
+          <p class="section-label">Tools</p>
+          <button class="tool-item">Key selector <kbd>K</kbd></button>
+          <button class="tool-item">Hot cues <kbd>C</kbd></button>
+          <button class="tool-item">Gig lists <kbd>G</kbd></button>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="save-state"><span class="status-dot"></span><div><b>All changes saved</b><small>Local project</small></div></div>
+          <button class="icon-button" id="settingsButton" aria-label="Settings">⚙</button>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="pageEyebrow">LIBRARY / NIGHT SHIFT</p>
+            <h1 id="pageTitle">Night Shift</h1>
+          </div>
+          <div class="top-actions">
+            <button class="secondary-button" id="saveProjectButton"><span>↧</span> Save project</button>
+            <button class="primary-button" id="quickExportButton">Export batch <span>↗</span></button>
+          </div>
+        </header>
+
+        <section class="view active" id="libraryView">
+          <div class="library-toolbar">
+            <button class="primary-button" id="importButton"><span>＋</span> Import tracks</button>
+            <input type="file" id="fileInput" accept="audio/*,.flac,.m4a,.aac,.ogg,.opus" multiple hidden />
+            <button class="secondary-button" id="linkFolderButton"><span>⌁</span> Link folder</button>
+            <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Search library" /></div>
+            <button class="filter-button" id="filterButton">Filter <span id="filterCount">0</span></button>
+            <div class="track-count"><b id="trackCount">5</b> tracks</div>
+          </div>
+
+          <div class="drop-zone" id="dropZone">
+            <span class="drop-icon">＋</span>
+            <div><b>Drop an entire folder or tracks here</b><small>WAV · MP3 · FLAC · M4A · AAC · AIFF · OGG · OPUS</small></div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th class="check-col"><input type="checkbox" id="selectAll" /></th><th>Track</th><th>BPM</th><th>Key</th><th>Energy</th><th>Duration</th><th>Status</th><th></th></tr></thead>
+              <tbody id="trackTable"></tbody>
+            </table>
+          </div>
+
+          <div class="empty-selection" id="emptySelection">
+            <p>Select tracks to prepare a batch</p>
+          </div>
+        </section>
+
+        <section class="view" id="prepareView">
+          <div class="prepare-layout">
+            <div class="deck-panel">
+              <div class="deck-header">
+                <div class="track-heading">
+                  <span class="track-index" id="prepareIndex">01</span>
+                  <div><p id="prepareArtist">MARLENA SHAW</p><h2 id="prepareTitle">California Soul</h2></div>
+                </div>
+                <div class="deck-tools">
+                  <button class="icon-button" id="favoriteButton" aria-label="Favorite">♡</button>
+                  <button class="icon-button" id="moreButton" aria-label="More">•••</button>
+                </div>
+              </div>
+
+              <div class="waveform-shell">
+                <canvas id="waveform" width="900" height="190"></canvas>
+                <div class="playhead" id="playhead"><span></span></div>
+                <div class="cue-marker intro-marker" id="introMarker">I <small>32 bars</small></div>
+                <div class="cue-marker outro-marker" id="outroMarker">O <small>32 bars</small></div>
+              </div>
+
+              <div class="transport">
+                <button class="transport-button" id="rewindButton" aria-label="Rewind">↶</button>
+                <button class="play-button" id="playButton" aria-label="Play"><span id="playIcon">▶</span></button>
+                <button class="transport-button" id="forwardButton" aria-label="Forward">↷</button>
+                <div class="time-readout"><b id="currentTime">00:00</b><span>/</span><span id="durationTime">04:12</span></div>
+                <div class="audition-toggle" aria-label="Audition mode">
+                  <button class="active" data-audio="edited">Edited</button>
+                  <button data-audio="original">Original</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="prepare-controls">
+              <div class="panel-tabs">
+                <button class="active" data-tab="extender">Extender</button>
+                <button data-tab="details">Details</button>
+              </div>
+
+              <div class="tab-content active" id="extenderTab">
+                <div class="control-row">
+                  <label>Extend</label>
+                  <div class="segmented" id="extendType">
+                    <button data-type="intro">Intro</button>
+                    <button data-type="outro">Outro</button>
+                    <button class="active" data-type="both">Both</button>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <label>Length</label>
+                  <div class="length-options" id="lengthOptions">
+                    <button>4</button><button>8</button><button>16</button><button class="active">32</button>
+                  </div>
+                </div>
+
+                <div class="control-row">
+                  <label>Placement</label>
+                  <select id="placementSelect"><option>Smart placement</option><option>At start</option><option>At end</option></select>
+                </div>
+
+                <div class="edit-summary">
+                  <div><span>Time added</span><b id="timeAdded">+1:12</b></div>
+                  <div><span>Loop source</span><b id="loopSource">32 bars</b></div>
+                  <div><span>Cues shifted</span><b id="cuesShifted">2</b></div>
+                </div>
+
+                <button class="render-button" id="renderButton">Render selected <span id="renderCount">1</span></button>
+              </div>
+
+              <div class="tab-content" id="detailsTab">
+                <label class="field-label">Title<input id="detailTitle" type="text" /></label>
+                <label class="field-label">Artist<input id="detailArtist" type="text" /></label>
+                <div class="field-grid"><label class="field-label">BPM<input id="detailBpm" type="number" /></label><label class="field-label">Key<input id="detailKey" type="text" /></label></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="exportView">
+          <div class="export-layout">
+            <div class="export-main">
+              <div class="step-heading"><span>01</span><div><p>REVIEW</p><h2>Export batch</h2></div></div>
+              <div class="export-files" id="exportFiles"></div>
+              <div class="export-warning" id="exportWarning">
+                <span>!</span><div><b>2 filename conflicts detected</b><small>Modified files are using a shared destination.</small></div><button id="resolveButton">Resolve</button>
+              </div>
+            </div>
+
+            <aside class="export-summary">
+              <p class="section-label">EXPORT SETTINGS</p>
+              <label class="field-label">Format
+                <select id="exportFormat"><option>WAV — 24 bit</option><option>MP3 — 320 kbps</option><option>FLAC — Lossless</option></select>
+              </label>
+              <label class="field-label">Folder
+                <select id="exportFolder"><option>Night Shift / Modified</option><option>Night Shift / Full folder</option></select>
+              </label>
+              <div class="summary-lines">
+                <div><span>Tracks</span><b id="exportTrackCount">3</b></div>
+                <div><span>Estimated size</span><b id="exportSize">486 MB</b></div>
+                <div><span>Playlist</span><b>Rekordbox XML</b></div>
+              </div>
+              <button class="render-button" id="startExportButton">Start export <span>⇧</span></button>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+    <div class="batch-drawer" id="batchDrawer" aria-hidden="true">
+      <div class="drawer-header"><div><p class="eyebrow">BATCH QUEUE</p><h2>Preparing 3 tracks</h2></div><button class="icon-button" id="closeDrawer">×</button></div>
+      <div class="batch-progress"><div class="progress-ring"><span>68%</span></div><div><b id="batchStatus">Rendering tracks</b><small id="batchSubstatus">2 of 3 complete</small></div></div>
+      <div class="batch-list" id="batchList"></div>
+      <div class="drawer-actions"><button class="secondary-button" id="cancelBatch">Cancel batch</button><button class="primary-button" id="retryFailed" disabled>Retry failed</button></div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
